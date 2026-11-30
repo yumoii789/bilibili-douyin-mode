@@ -281,13 +281,12 @@ html.bdm-skin ::-webkit-scrollbar-track { background: transparent; }
   }
 
   /* ============ 完全接管：按桌面客户端重排整个页面（v0.1.52）============ */
-  /* 客户端没有的东西：网页 footer、顶部广告位、装饰分隔线 */
+  /* 客户端没有的东西：网页 footer、顶部广告位、装饰分隔线。
+     （类名均出自快照；v0.1.59 曾臆造 .feed2-footer/.palette-button 两条无出处规则，已删） */
   html.bdm-skin footer,
-  html.bdm-skin .feed2-footer,
   html.bdm-skin .bili-feed4 > .bili-video-card__wrap,
   html.bdm-skin .taper-line,
-  html.bdm-skin .ad-report,
-  html.bdm-skin .palette-button { display: none !important; }
+  html.bdm-skin .ad-report { display: none !important; }
 
   /* 头部容器改成竖排 + 用 order 重排：客户端是「频道条在上、banner 在下」，
      而 B站 的 DOM 顺序是 banner 在前 —— 不改顺序的话频道条会掉到 banner 下面（第一版就是这样）。 */
@@ -369,3 +368,44 @@ html.bdm-skin ::-webkit-scrollbar-track { background: transparent; }
     font-size: 14px;
   }
 }
+
+/* ============================================================
+   9. 视频页主体 → 客户端式信息区 / 数据行 / 工具栏 / UP 卡
+   与 §5（右侧推荐卡）互补。选择器全部来自
+   逆向资料/网页源码/bilibili-video.html 的真实类名；
+   只动排版与配色（字号/颜色/圆角/hover），不声明布局属性，
+   避免与 B站 自己的 flex 布局打架。值为设计令牌，未做真机 1:1 校准。
+   ============================================================ */
+
+/* 9.1 标题与数据行（view / dm / pubdate-ip 三项并排，svg 为 currentColor） */
+html.bdm-skin .video-info-title .video-title { font-size: 20px; line-height: 28px; font-weight: 600; color: var(--bdm-ink); }
+html.bdm-skin .video-info-detail-list .item { color: var(--bdm-text); }
+html.bdm-skin .video-info-detail-list .view-text,
+html.bdm-skin .video-info-detail-list .dm-text,
+html.bdm-skin .video-info-detail-list .pubdate-ip-text { font-size: 13px; color: var(--bdm-text); }
+html.bdm-skin .video-info-detail-list .view-icon,
+html.bdm-skin .video-info-detail-list .dm-icon { color: var(--bdm-text); }
+
+/* 9.2 描述 / 字幕 / 标签面板（tag 本体 §5 已接管） */
+html.bdm-skin .video-desc-container { font-size: 14px; line-height: 1.7; color: var(--bdm-ink); }
+html.bdm-skin .subtitle-maker-list .subtitle-maker,
+html.bdm-skin .subtitle-maker-list .subtitle-maker-name { font-size: 13px; color: var(--bdm-text); }
+html.bdm-skin .subtitle-maker-list .subtitle-maker-name:hover { color: var(--bdm-blue); }
+html.bdm-skin .video-tag-container .tag-panel { color: var(--bdm-text); }
+
+/* 9.3 工具栏：图标在上、数字在下；hover 统一主蓝（客户端特征） */
+html.bdm-skin .video-toolbar-left-item { color: var(--bdm-text); border-radius: var(--bdm-r-md); transition: color 0.15s ease, background 0.15s ease; }
+html.bdm-skin .video-toolbar-left-item .video-toolbar-item-text { font-size: 13px; color: var(--bdm-text); }
+html.bdm-skin .video-toolbar-left-item:hover,
+html.bdm-skin .video-toolbar-left-item:hover .video-toolbar-item-text { color: var(--bdm-blue); }
+
+/* 9.4 UP 卡：排版与头像。VIP 名的 #FB7299 由服务端内联下发，不覆盖也不抢 hover */
+html.bdm-skin .up-info-container .up-name { font-size: 14px; font-weight: 500; }
+html.bdm-skin .up-info-container .up-name:not(.vip) { color: var(--bdm-ink); }
+html.bdm-skin .up-info-container .up-name:not(.vip):hover { color: var(--bdm-blue); }
+html.bdm-skin .up-info-container .up-description,
+html.bdm-skin .up-info-container .up-detail-bottom { font-size: 12px; color: var(--bdm-sub); }
+html.bdm-skin .up-info-container .send-msg { font-size: 12px; color: var(--bdm-text); }
+html.bdm-skin .up-info-container .send-msg:hover { color: var(--bdm-blue); }
+html.bdm-skin .up-info-container .up-avatar { border-radius: 50%; }
+
