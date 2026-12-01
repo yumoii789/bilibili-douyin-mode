@@ -886,7 +886,7 @@
   background: #fff;
 }
 /* 弹窗暗色（跟随 B站 html.bili_dark） */
-html.bili_dark .bdm-dialog { background: #24272C; }
+html.bili_dark .bdm-dialog { background: #24272C; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); }
 html.bili_dark .bdm-dialog-head { border-bottom-color: rgba(255, 255, 255, 0.08); }
 html.bili_dark .bdm-dialog-title { color: #F1F2F3; }
 html.bili_dark .bdm-dl-info { color: #C9CCD0; }
@@ -896,6 +896,7 @@ html.bili_dark .bdm-share-input {
   border-color: rgba(255, 255, 255, 0.1);
   color: #F1F2F3;
 }
+html.bili_dark .bdm-share-input:focus { background: #2B2F36; border-color: #00AEEC; }
 html.bili_dark .bdm-dl-row,
 html.bili_dark .bdm-fav-row { border-bottom-color: rgba(255, 255, 255, 0.06); }
 
