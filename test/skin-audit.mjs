@@ -1,6 +1,7 @@
 // 皮肤选择器审计：desktop-skin.css 里引用的每个类名都必须在真实页面快照中出现过。
-// 快照不入库（逆向资料/ 被 .gitignore 排除），仓库 / CI 上没有快照 → 本套件打印 SKIP 直接通过；
-// 它只在本地有快照的开发机上提供「CSS 类名拼错 / 臆造快照外类名」与「关键区域漏接管」两道防线。
+// 快照不入库（逆向资料/ 被 .gitignore 排除），仓库 / CI 上没有快照 → 前两道防线打印 SKIP 直接通过；
+// 它们只在本地有快照的开发机上提供「CSS 类名拼错 / 臆造快照外类名」与「关键区域漏接管」两道防线。
+// 第三道防线（.bdm-* 注入来源）不依赖快照，任何机器 / CI 上都会执行。
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,8 +10,23 @@ const root = path.resolve(here, "..");
 const css = fs.readFileSync(path.join(root, "src", "content", "desktop-skin.css"), "utf8");
 const snaps = ["逆向资料/网页源码/bilibili-home.html", "逆向资料/网页源码/bilibili-video.html", "逆向资料/网页源码/video-live.html", "逆向资料/网页源码/anime-live.html"];
 const files = snaps.map(p => path.join(root, p)).filter(p => fs.existsSync(p));
+let bad = 0;
+// 第三道防线：douyin-mode.css 的 .bdm-* 浮层类名必须能在 JS/HTML 源码里找到注入来源，
+// 防「CSS 写了、JS 从不注入」的死规则（曾抓到残留的 .bdm-toast-t，其功能已由 .bdm-toast 自身覆盖）。
+const overlayCss = fs.readFileSync(path.join(root, "src", "content", "douyin-mode.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const bdmUsed = new Set();
+for (const m of overlayCss.matchAll(/\.((?:bdm)[\w-]*)/g)) bdmUsed.add(m[1]);
+let srcAll = "";
+for (const d of ["src/content", "src/options", "src/popup"]) {
+  const dir = path.join(root, ...d.split("/"));
+  if (!fs.existsSync(dir)) continue;
+  for (const f of fs.readdirSync(dir)) if (/\.(js|html)$/.test(f)) srcAll += fs.readFileSync(path.join(dir, f), "utf8");
+}
+const bdmMissing = [...bdmUsed].filter(c => !srcAll.includes(c)).sort();
+if (bdmMissing.length) { bad = 1; console.log("FAIL：以下 .bdm-* 类名在 JS/HTML 源码中从未注入（死规则）：\n  " + bdmMissing.join("\n  ")); }
+else console.log("PASS：douyin-mode.css 的 " + bdmUsed.size + " 个 .bdm-* 类名均有 JS/HTML 注入来源");
 if (!files.length) {
-  console.log("SKIP：本地没有页面快照（逆向资料/ 不入库），类名审计只能在有快照的机器上跑");
+  console.log("SKIP：本地没有页面快照（逆向资料/ 不入库），前两道防线只能在有快照的机器上跑；第三道已在上方执行");
   process.exit(0);
 }
 const have = new Set();
@@ -26,7 +42,6 @@ for (const m of noComment.matchAll(/\.(-?[a-zA-Z_][\w-]*)/g)) used.add(m[1]);
 for (const self of ["bdm-skin", "bili_dark"]) used.delete(self);
 const missing = [...used].filter(c => !have.has(c)).sort();
 console.log("CSS 引用类名 " + used.size + " 个；快照类名并集 " + have.size + " 个（" + files.length + " 份快照）");
-let bad = 0;
 if (missing.length) {
   bad = 1;
   console.log("FAIL：以下类名在任何快照里都没出现过（拼错或臆造）：\n  " + missing.join("\n  "));

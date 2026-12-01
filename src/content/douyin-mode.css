@@ -1026,6 +1026,5 @@ html.bili_dark #bdm-nav-btn.bdm-nav-on { background: #00AEEC; color: #FFFFFF; }
 .bdm-desc-empty { padding: 2px 0; font-size: 12px; color: rgba(255, 255, 255, 0.5); }
 
 /* 带动作的提示（撤销）：父级是 pointer-events:none，动作要自己打开命中 */
-.bdm-toast-t { pointer-events: none; }
 .bdm-toast-a { pointer-events: auto; margin-left: 12px; color: #00AEEC; font-weight: 600; cursor: pointer; }
 .bdm-toast-a:hover { color: #33c1f0; }
