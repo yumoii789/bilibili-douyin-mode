@@ -73,8 +73,10 @@ else console.log("PASS：关键区域（首页卡片/右侧推荐/视频页信�
 // bili-mini / bili-mini-mask 是登录弹窗元素,运行时才动态注入,静态快照抓不到,已人工核对源码存在 → 白名单。
 const dynOk = new Set(["bili-mini", "bili-mini-mask"]);
 const jsQ = new Map();
+let allCode = "";
 for (const f of fs.readdirSync(path.join(root, "src", "content")).filter(f => f.endsWith(".js"))) {
   const code = fs.readFileSync(path.join(root, "src", "content", f), "utf8");
+  allCode += code + "\n";
   for (const m of code.matchAll(/(?:querySelector(?:All)?|closest)\s*\(\s*[`'"]([^`'"]+)[`'"]/g))
     for (const c of m[1].matchAll(/\.([A-Za-z_][\w-]*)/g)) {
       const name = c[1];
@@ -86,4 +88,11 @@ if (jsMissing.length) {
   bad = 1;
   console.log("FAIL:以下 JS 查询引用的原生类名不在任何快照中(JS 查询死链):\n  " + jsMissing.join("\n  "));
 } else console.log("PASS:JS 查询引用的 " + jsQ.size + " 个原生类名均在快照或动态注入白名单中");
+// 白名单自净:白名单类名必须在 src/content JS 源码中真实出现。若源码里选择器已删而白名单忘清,
+// 白名单会静默放行一切——此断言让它当场 FAIL 提示清理。
+const stale = [...dynOk].filter(c => !allCode.includes(c));
+if (stale.length) {
+  bad = 1;
+  console.log("FAIL:白名单腐烂——dynOk 中 " + stale.join("、") + " 已不在任何 src/content JS 源码中,请清理白名单");
+} else console.log("PASS:动态注入白名单 " + dynOk.size + " 个类名均在 JS 源码中出现");
 process.exit(bad);
