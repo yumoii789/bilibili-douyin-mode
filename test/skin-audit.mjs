@@ -68,4 +68,22 @@ const mustCover = [
 const notCovered = mustCover.filter(sel => !noComment.includes(sel));
 if (notCovered.length) { bad = 1; console.log("FAIL：关键区域未被皮肤接管：" + notCovered.join("、")); }
 else console.log("PASS：关键区域（首页卡片/右侧推荐/视频页信息区/工具栏/UP卡/番剧页板块与榜单）均有对应规则");
+// 第四道防线:src/content JS 里 querySelector/closest 引用的 B站 原生类名必须在快照里出现过,
+// 防「JS 查询 0 命中」的死链(曾发生过:.login-panel-bili / .bili-mini-base 均为 0 命中后删除)。
+// bili-mini / bili-mini-mask 是登录弹窗元素,运行时才动态注入,静态快照抓不到,已人工核对源码存在 → 白名单。
+const dynOk = new Set(["bili-mini", "bili-mini-mask"]);
+const jsQ = new Map();
+for (const f of fs.readdirSync(path.join(root, "src", "content")).filter(f => f.endsWith(".js"))) {
+  const code = fs.readFileSync(path.join(root, "src", "content", f), "utf8");
+  for (const m of code.matchAll(/(?:querySelector(?:All)?|closest)\s*\(\s*[`'"]([^`'"]+)[`'"]/g))
+    for (const c of m[1].matchAll(/\.([A-Za-z_][\w-]*)/g)) {
+      const name = c[1];
+      if (!name.startsWith("bdm-")) { if (!jsQ.has(name)) jsQ.set(name, new Set()); jsQ.get(name).add(f); }
+    }
+}
+const jsMissing = [...jsQ.keys()].filter(c => !have.has(c) && !dynOk.has(c)).sort();
+if (jsMissing.length) {
+  bad = 1;
+  console.log("FAIL:以下 JS 查询引用的原生类名不在任何快照中(JS 查询死链):\n  " + jsMissing.join("\n  "));
+} else console.log("PASS:JS 查询引用的 " + jsQ.size + " 个原生类名均在快照或动态注入白名单中");
 process.exit(bad);
