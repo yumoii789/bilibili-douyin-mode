@@ -1,0 +1,56 @@
+// 皮肤选择器审计：desktop-skin.css 里引用的每个类名都必须在真实页面快照中出现过。
+// 快照不入库（逆向资料/ 被 .gitignore 排除），仓库 / CI 上没有快照 → 本套件打印 SKIP 直接通过；
+// 它只在本地有快照的开发机上提供「CSS 类名拼错 / 臆造快照外类名」与「关键区域漏接管」两道防线。
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, "..");
+const css = fs.readFileSync(path.join(root, "src", "content", "desktop-skin.css"), "utf8");
+const snaps = ["逆向资料/网页源码/bilibili-home.html", "逆向资料/网页源码/bilibili-video.html", "逆向资料/网页源码/video-live.html", "逆向资料/网页源码/anime-live.html"];
+const files = snaps.map(p => path.join(root, p)).filter(p => fs.existsSync(p));
+if (!files.length) {
+  console.log("SKIP：本地没有页面快照（逆向资料/ 不入库），类名审计只能在有快照的机器上跑");
+  process.exit(0);
+}
+const have = new Set();
+for (const f of files) {
+  const html = fs.readFileSync(f, "utf8");
+  for (const m of html.matchAll(/class="([^"]*)"/g)) for (const c of m[1].trim().split(/\s+/)) if (c) have.add(c);
+}
+const noComment = css.replace(/\/\*[\s\S]*?\*\//g, "");
+const used = new Set();
+for (const m of noComment.matchAll(/\.(-?[a-zA-Z_][\w-]*)/g)) used.add(m[1]);
+// bdm-skin 是我们自己挂到 <html> 上的开关类；bili_dark 是 B站 官方暗色根类（asar 逆向证据），
+// 两者都不需要出现在快照里
+for (const self of ["bdm-skin", "bili_dark"]) used.delete(self);
+const missing = [...used].filter(c => !have.has(c)).sort();
+console.log("CSS 引用类名 " + used.size + " 个；快照类名并集 " + have.size + " 个（" + files.length + " 份快照）");
+let bad = 0;
+if (missing.length) {
+  bad = 1;
+  console.log("FAIL：以下类名在任何快照里都没出现过（拼错或臆造）：\n  " + missing.join("\n  "));
+} else {
+  console.log("PASS：皮肤 CSS 引用的每个类名都能在真实快照里找到");
+}
+// 反向断言：交付说明 §5 点名的区域必须被 CSS 接管（防「漏覆盖」）
+const mustCover = [
+  ".bili-video-card__wrap",          // 首页卡片
+  ".video-page-card-small",          // 视频页右侧推荐
+  ".video-info-title",               // 视频页标题
+  ".video-info-detail-list",         // 数据行
+  ".video-desc-container",           // 描述
+  ".video-tag-container",            // 标签
+  ".video-toolbar-left-item",        // 工具栏
+  ".up-info-container",              // UP 卡
+  ".index-categary-head",            // 番剧页:板块标题(番剧索引等)
+  ".module-title-name",              // 番剧页:模块标题(热播榜/新热推荐/猜你喜欢)
+  ".title-right",                    // 番剧页:查看全部
+  ".season-cover-title",             // 番剧页:轮播卡片标题
+  ".home-cell-desc-title",           // 番剧页:热播榜单元标题
+  ".channel-item",                   // 番剧页:频道入口
+];
+const notCovered = mustCover.filter(sel => !noComment.includes(sel));
+if (notCovered.length) { bad = 1; console.log("FAIL：关键区域未被皮肤接管：" + notCovered.join("、")); }
+else console.log("PASS：关键区域（首页卡片/右侧推荐/视频页信息区/工具栏/UP卡/番剧页板块与榜单）均有对应规则");
+process.exit(bad);
