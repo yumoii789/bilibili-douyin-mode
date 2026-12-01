@@ -1,0 +1,22 @@
+# CI:与 docs/ci.yml.txt 同步分发;改测试请两处一起改(本文件需 workflow 权限令牌)
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # 三个套件:装包前自检(manifest/引用/语法/i18n/版本一致)+ 逻辑断言 + 扩展页面
+      # 行为套件不访问网络,所以 CI 里稳定可跑(皮肤审计在无快照机器上自动只跑第三道)
+      - name: 跑全部套件
+        run: node test/run-all.mjs
