@@ -409,3 +409,35 @@ html.bdm-skin .up-info-container .send-msg { font-size: 12px; color: var(--bdm-t
 html.bdm-skin .up-info-container .send-msg:hover { color: var(--bdm-blue); }
 html.bdm-skin .up-info-container .up-avatar { border-radius: 50%; }
 
+/* ============================================================
+   10. 番剧页:板块标题 / 查看全部 / 轮播卡标题 / 排行榜 / 频道入口
+   (anime-live.html 快照;名次数字 .ranking-cell-index 的 color:#000
+   为服务端内联样式,与 §9 VIP 粉同案不碰)
+   ============================================================ */
+
+/* 10.1 板块标题(番剧索引/类型风格/首播时间 + 番剧热播榜/新热推荐/猜你喜欢) */
+html.bdm-skin .index-categary-head .title { font-size: 17px; font-weight: 600; color: var(--bdm-ink); }
+html.bdm-skin .module-title-name { font-size: 17px; font-weight: 600; color: var(--bdm-ink); }
+
+/* 10.2 查看全部(箭头 svg 为 currentColor,hover 整组变主蓝) */
+html.bdm-skin .title-right .font { font-size: 13px; color: var(--bdm-sub); transition: color 0.15s ease; }
+html.bdm-skin .title-right:hover .font { color: var(--bdm-blue); }
+
+/* 10.3 轮播卡片标题(遮罩上的白字,加深阴影贴客户端观感) */
+html.bdm-skin .season-cover-title { font-size: 15px; font-weight: 500; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
+
+/* 10.4 新热推荐卡:点评行与简介(button-group 按钮走 §3 通用描边) */
+html.bdm-skin .info-wrap .rating-count { font-size: 12px; color: var(--bdm-sub); }
+html.bdm-skin .info-wrap .desc { font-size: 13px; line-height: 1.7; color: var(--bdm-text); }
+
+/* 10.5 番剧热播榜单元(标题/副标题/翻页箭头;名次数字不碰) */
+html.bdm-skin .hotranking-content-item-desc .home-cell-desc-title { font-size: 14px; font-weight: 500; color: var(--bdm-text); }
+html.bdm-skin .hotranking-content-item-desc a:hover .home-cell-desc-title { color: var(--bdm-blue); }
+html.bdm-skin .home-cell-desc-subtitle { font-size: 12px; color: var(--bdm-sub); }
+html.bdm-skin .next-page { color: var(--bdm-sub); transition: color 0.15s ease; }
+html.bdm-skin .next-page:hover { color: var(--bdm-blue); }
+
+/* 10.6 频道入口(图标文字;svg 已是 currentColor) */
+html.bdm-skin .channel-item a div { font-size: 13px; color: var(--bdm-sub); transition: color 0.15s ease; }
+html.bdm-skin .channel-item a:hover div { color: var(--bdm-blue); }
+

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
 const css = fs.readFileSync(path.join(root, "src", "content", "desktop-skin.css"), "utf8");
-const snaps = ["逆向资料/网页源码/bilibili-home.html", "逆向资料/网页源码/bilibili-video.html", "逆向资料/网页源码/video-live.html"];
+const snaps = ["逆向资料/网页源码/bilibili-home.html", "逆向资料/网页源码/bilibili-video.html", "逆向资料/网页源码/video-live.html", "逆向资料/网页源码/anime-live.html"];
 const files = snaps.map(p => path.join(root, p)).filter(p => fs.existsSync(p));
 if (!files.length) {
   console.log("SKIP：本地没有页面快照（逆向资料/ 不入库），类名审计只能在有快照的机器上跑");
@@ -43,8 +43,14 @@ const mustCover = [
   ".video-tag-container",            // 标签
   ".video-toolbar-left-item",        // 工具栏
   ".up-info-container",              // UP 卡
+  ".index-categary-head",            // 番剧页:板块标题(番剧索引等)
+  ".module-title-name",              // 番剧页:模块标题(热播榜/新热推荐/猜你喜欢)
+  ".title-right",                    // 番剧页:查看全部
+  ".season-cover-title",             // 番剧页:轮播卡片标题
+  ".home-cell-desc-title",           // 番剧页:热播榜单元标题
+  ".channel-item",                   // 番剧页:频道入口
 ];
 const notCovered = mustCover.filter(sel => !noComment.includes(sel));
 if (notCovered.length) { bad = 1; console.log("FAIL：关键区域未被皮肤接管：" + notCovered.join("、")); }
-else console.log("PASS：关键区域（首页卡片/右侧推荐/标题/数据行/描述/标签/工具栏/UP卡）均有对应规则");
+else console.log("PASS：关键区域（首页卡片/右侧推荐/视频页信息区/工具栏/UP卡/番剧页板块与榜单）均有对应规则");
 process.exit(bad);
