@@ -1,6 +1,5 @@
-# 启用 CI：把本文件内容复制到 .github/workflows/ci.yml 即可。
-# （GitHub 要求 .github/workflows/ 下的文件必须用带 workflow 权限的令牌提交；
-#   细粒度 PAT 默认没有该权限，所以这里以 .txt 形式随仓库分发，你在网页端贴一次即可。）
+# CI 工作流副本：已部署为 .github/workflows/ci.yml（push / PR / 手动触发都会跑 node test/run-all.mjs）。
+# 本文件仅为内容副本；改测试口径时请两处一起改。
 
 name: CI
 
