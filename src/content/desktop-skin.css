@@ -480,3 +480,44 @@ html.bdm-skin bili-comments-vote-card {
   --bili-checkbox-checked-color: var(--bdm-blue);
 }
 html.bdm-skin bili-comments { display: block; }
+
+/* §11c 评论区暗色(v0.1.67):官方在 html.bili_dark 上重定义 --Ga* 全系
+   (逆向资料/render__assets__lib__theme__dark.css 实值),而本节亮色钉值
+   直接落在组件标签上、特异性压过从 html 继承的暗色值,故暗色下需逐项翻转。
+   --bg*/--text* 官方暗色不重定义,走同值对偶(亮色下完全同值):
+   --bg1=#FFFFFF ≡ --Ga11(暗 #242628);--bg2=#F6F7F8 ≡ --Ga0(暗 #0D0D0E);
+   --bg3=#F1F2F3 ≡ --Ga12(暗 #1F2022);--text1~4=#18191C/#61666D/#9499A0/
+   #C9CCD0 ≡ --Ga10/7/5/3(暗 #E7E9EB/#A2A7AE/#757A81/#46494D)。
+   §11b 注入器样式引用 var(--Ga1/2/5)、var(--bg1),暗色下自动跟随本块。
+   全节标签选择器,零类名 —— 皮肤审计免检。 */
+html.bdm-skin.bili_dark bili-comments,
+html.bdm-skin.bili_dark bili-comments-header-renderer,
+html.bdm-skin.bili_dark bili-comment-thread-renderer,
+html.bdm-skin.bili_dark bili-comment-replies-renderer,
+html.bdm-skin.bili_dark bili-comment-renderer,
+html.bdm-skin.bili_dark bili-comment-reply-renderer,
+html.bdm-skin.bili_dark bili-comment-action-buttons-renderer,
+html.bdm-skin.bili_dark bili-comment-menu,
+html.bdm-skin.bili_dark bili-comment-box,
+html.bdm-skin.bili_dark bili-checkbox,
+html.bdm-skin.bili_dark bili-comments-vote-card {
+  --Ga1: #000000;
+  --Ga2: #2F3134;
+  --Ga3: #46494D;
+  --Ga4: #5E6267;
+  --Ga5: #757A81;
+  --Ga7: #A2A7AE;
+  --Ga8: #B9BDC2;
+  --Ga9: #D0D3D7;
+  --Ga10: #E7E9EB;
+  --bg1: var(--Ga11);
+  --bg2: var(--Ga0);
+  --bg3: var(--Ga12);
+  --text1: var(--Ga10);
+  --text2: var(--Ga7);
+  --text3: var(--Ga5);
+  --text4: var(--Ga3);
+  --bili-comment-tag-bg: var(--bdm-soft);
+  --bili-comment-tag-color: var(--bdm-text);
+  --bili-checkbox-checked-color: var(--bdm-blue);
+}
