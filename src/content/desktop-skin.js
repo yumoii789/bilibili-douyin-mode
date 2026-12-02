@@ -51,6 +51,7 @@ window.__BDM__ = window.__BDM__ || {};
     if (desired && !marginOn()) el.classList.add(CLS);
     else el.classList.remove(CLS);
     syncChannelH();
+    syncComments();
   }
 
   function sync() {
@@ -65,11 +66,98 @@ window.__BDM__ = window.__BDM__ || {};
   setTimeout(apply, 6000);                                   // 兜底复检：软导航后 class 再变场景
   window.addEventListener("resize", onResize);            // 宽度变化 → 重量频道条高度（胶囊换行数会变）
 
+
+  // ============ §11 评论区 shadow 注入器(v0.1.66)============
+  // 评论区是 Lit 组件,内部布局样式藏在 open shadowRoot 里,外部 CSS 够不着;
+  // 这里把一份「客户端观感」样式注入每个组件的 shadow root,与 §11 CSS 的
+  // 变量钉值配合(CSS 自定义属性继承穿透 shadow 边界,--bdm-* 在内部可见)。
+  // 选择器与 id 全部取自一手资料,零类名:
+  //   逆向资料/BewlyCat-inject-index.ts / 逆向资料/THREAD_TREE_BILIBILI_REF.md
+  // 崩溃防线(v0.1.21 教训):observer 只挂 childList+subtree、回调 120ms 防抖、
+  // 注入幂等(存在 style[id] 即跳过)、无 attributes 监听、递归深度封顶 6。
+  // shadow 树内的 appendChild 不会触发 document 级 observer,无自触发循环。
+  var C_HOSTS = [
+    "bili-comments", "bili-comments-header-renderer", "bili-comment-thread-renderer",
+    "bili-comment-replies-renderer", "bili-comment-renderer", "bili-comment-reply-renderer",
+    "bili-comment-action-buttons-renderer", "bili-comment-menu", "bili-comment-box",
+    "bili-checkbox", "bili-comments-vote-card"
+  ];
+  var C_STYLE_ID = "bdm-comment-skin";
+  var C_CSS = [
+    "/* B站桌面版皮肤·评论区(v0.1.66):desktop-skin.js 注入;全部 id/标签选择器 */",
+    "bili-comment-renderer { border-radius: 8px; transition: background-color .15s ease; }",
+    "bili-comment-renderer:hover { background: var(--Ga1, #F1F2F3); }",
+    "#expander-contents { color: var(--Ga5, #9499A0); font-size: 13px; }",
+    "#editor, #input { border-radius: 8px; border: 1px solid var(--Ga2, #E3E5E7); }",
+    "bili-comment-menu { border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.1); background: var(--bg1, #FFF); }",
+    "#pagination { color: var(--Ga5, #9499A0); }",
+    "#like:hover, #dislike:hover { color: var(--bdm-blue, #00AEEC); }"
+  ].join("\n");
+
+  var cTimer = 0;
+  var cObserver = null;
+  var injectedHosts = new Set();
+
+  function injectInto(host) {
+    var root = host.shadowRoot;
+    if (!root || root.getElementById(C_STYLE_ID)) return;
+    var st = document.createElement("style");
+    st.id = C_STYLE_ID;
+    st.textContent = C_CSS;
+    root.appendChild(st);
+    injectedHosts.add(host);
+  }
+
+  function walkHosts(scope, depth) {
+    if (depth > 6) return;
+    var list;
+    try { list = scope.querySelectorAll(C_HOSTS.join(",")); } catch (e) { return; }
+    for (var i = 0; i < list.length; i++) {
+      injectInto(list[i]);
+      if (list[i].shadowRoot) walkHosts(list[i].shadowRoot, depth + 1);
+    }
+  }
+
+  function injectComments() {
+    if (!document.documentElement.classList.contains(CLS)) return injectedHosts.size;
+    walkHosts(document, 0);
+    return injectedHosts.size;
+  }
+
+  function clearComments() {
+    injectedHosts.forEach(function (host) {
+      if (host.shadowRoot) {
+        var st = host.shadowRoot.getElementById(C_STYLE_ID);
+        if (st) st.remove();
+      }
+    });
+    injectedHosts.clear();
+  }
+
+  function scheduleInject() {
+    if (cTimer) return;
+    cTimer = setTimeout(function () { cTimer = 0; injectComments(); }, 120);
+  }
+
+  function syncComments() {
+    var on = document.documentElement.classList.contains(CLS);
+    if (on && !cObserver) {
+      cObserver = new MutationObserver(scheduleInject);
+      cObserver.observe(document.documentElement, { childList: true, subtree: true });
+    } else if (!on && cObserver) {
+      cObserver.disconnect();
+      cObserver = null;
+      clearComments();
+    }
+    if (on) injectComments();
+  }
+
   window.__BDM__.skin = {
     apply: sync,
     sync: sync,
     isOn: function () { return document.documentElement.classList.contains(CLS); },
     marginDetected: marginOn,
-    syncChannelH: syncChannelH
+    syncChannelH: syncChannelH,
+    injectComments: injectComments
   };
 })();

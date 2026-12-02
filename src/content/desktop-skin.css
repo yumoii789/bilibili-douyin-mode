@@ -441,3 +441,42 @@ html.bdm-skin .next-page:hover { color: var(--bdm-blue); }
 html.bdm-skin .channel-item a div { font-size: 13px; color: var(--bdm-sub); transition: color 0.15s ease; }
 html.bdm-skin .channel-item a:hover div { color: var(--bdm-blue); }
 
+
+/* ======== §11 评论区皮肤(v0.1.66):B 站新版评论区是 Lit Web Component ========
+   组件样式藏在 open shadowRoot 里,但 CSS 变量沿宿主树继承穿透 shadow 边界。
+   本节只做两件事:① 把组件引用的 B 站原生变量钉到桌面客户端 token 值;
+   ② 统一字族。内部布局微调由 desktop-skin.js 的 shadow 注入器承担(JS §11)。
+   一手资料:逆向资料/BewlyCat-inject-index.ts(组件样式表)
+            逆向资料/THREAD_TREE_BILIBILI_REF.md(2026-11 shadow 实测);
+   变量值取自 render__assets__lib__theme__light.css(与 §0 令牌一一对应)。
+   全节标签选择器,零类名 —— 皮肤审计免检。 */
+html.bdm-skin bili-comments,
+html.bdm-skin bili-comments-header-renderer,
+html.bdm-skin bili-comment-thread-renderer,
+html.bdm-skin bili-comment-replies-renderer,
+html.bdm-skin bili-comment-renderer,
+html.bdm-skin bili-comment-reply-renderer,
+html.bdm-skin bili-comment-action-buttons-renderer,
+html.bdm-skin bili-comment-menu,
+html.bdm-skin bili-comment-box,
+html.bdm-skin bili-checkbox,
+html.bdm-skin bili-comments-vote-card {
+  font-family: var(--bdm-ft);
+  --Ga1: #F1F2F3;   /* 页面浅灰底   = --bdm-soft */
+  --Ga2: #E3E5E7;   /* 分割线       = --bdm-line */
+  --Ga3: #C9CCD0;
+  --Ga4: #AEB3B9;
+  --Ga5: #9499A0;   /* 次要文字     = --bdm-sub */
+  --Ga7: #61666D;   /* 常规文字     = --bdm-text */
+  --Ga8: #484C53;
+  --Ga9: #2F3238;
+  --Ga10: #18191C;  /* 主文字       = --bdm-ink */
+  --bg1: #FFFFFF;   /* 卡片底       = --bdm-card */
+  --bg2: #F6F7F8;   /*              = --bdm-bg */
+  --bg3: #F1F2F3;
+  --text1: #18191C; --text2: #61666D; --text3: #9499A0; --text4: #C9CCD0;
+  --bili-comment-tag-bg: var(--bdm-soft);
+  --bili-comment-tag-color: var(--bdm-text);
+  --bili-checkbox-checked-color: var(--bdm-blue);
+}
+html.bdm-skin bili-comments { display: block; }
