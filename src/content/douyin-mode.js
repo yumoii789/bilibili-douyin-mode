@@ -820,7 +820,7 @@ window.__BDM__ = window.__BDM__ || {};
     return hit ? qnShort(hit.name, q) : qnName(q);
   }
   function esc(s) {
-    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+    return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
   }
 
   function bindControls(rec) {
