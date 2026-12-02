@@ -1,5 +1,7 @@
 # 刷B站 · B站 竖屏沉浸流（Chrome / Edge MV3 扩展）
 
+[![CI](https://github.com/yumoii789/bilibili-douyin-mode/actions/workflows/ci.yml/badge.svg)](https://github.com/yumoii789/bilibili-douyin-mode/actions/workflows/ci.yml)
+
 
 把 B站 网页变成抖音式竖屏沉浸流；另有一个独立开关，可把**整个网页**换成 B站 Windows 桌面客户端的观感。
 
@@ -29,7 +31,7 @@ npm run preflight            # 只跑装包前自检（manifest/引用/语法/i1
 
 无运行时依赖、无构建步骤（`npm install` 不需要执行）。
 
-（行为套件不访问网络，且**不依赖任何未入库文件** —— 想等价验证 CI，做一次干净克隆再跑同一条命令即可：`git clone . /tmp/x && cd /tmp/x && node test/run-all.mjs`，本仓库实测 5/5 通过。CI 配置放在 `docs/ci.yml.txt`：把它的内容贴到 `.github/workflows/ci.yml` 即启用 —— GitHub 要求该目录下的文件必须由带 **workflow** 权限的令牌提交，细粒度 PAT 默认没有。）
+（行为套件不访问网络，且**不依赖任何未入库文件** —— 想等价验证 CI，做一次干净克隆再跑同一条命令即可：`git clone . /tmp/x && cd /tmp/x && node test/run-all.mjs`，本仓库实测 5/5 通过。CI 已启用：`.github/workflows/ci.yml` 在 push / PR / 手动触发时跑同一条命令（`docs/ci.yml.txt` 是它的存档副本），历史提交全绿。）
 
 真渲染自检（在浏览器里打开，页面会自己打印检查结果）：
 
