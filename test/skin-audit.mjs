@@ -25,6 +25,33 @@ for (const d of ["src/content", "src/options", "src/popup"]) {
 const bdmMissing = [...bdmUsed].filter(c => !srcAll.includes(c)).sort();
 if (bdmMissing.length) { bad = 1; console.log("FAIL：以下 .bdm-* 类名在 JS/HTML 源码中从未注入（死规则）：\n  " + bdmMissing.join("\n  ")); }
 else console.log("PASS：douyin-mode.css 的 " + bdmUsed.size + " 个 .bdm-* 类名均有 JS/HTML 注入来源");
+// 第六道防线（评论区变量暗色翻转完整性，不依赖快照，CI 也能跑）：
+// §11 亮色块把 B站 原生变量钉在组件标签上，特异性 (0,1,2) 会压过官方 html.bili_dark 的继承——
+// 所以亮色钉住的每一个变量，§11c 暗色块必须逐项翻转（防「亮色新增钉值、暗色忘了翻」）；
+// §11c 里 var() 引用的 --Ga* 目标必须落在 §11c 翻转集或官方继承集（未被亮色钉值压住），
+// 否则对偶引用链在暗色下拿到的仍是亮色值（v0.1.67 修的就是这类病）。
+{
+  const nc = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const lightBody = (nc.match(/html\.bdm-skin bili-[\w-]+(?:\s*,\s*html\.bdm-skin bili-[\w-]+)*\s*\{([^}]*)\}/) || [])[1] || "";
+  const darkBody = (nc.match(/html\.bdm-skin\.bili_dark bili-[\w-]+(?:\s*,\s*html\.bdm-skin\.bili_dark bili-[\w-]+)*\s*\{([^}]*)\}/) || [])[1] || "";
+  const pairs = s => [...s.matchAll(/(--[\w-]+)\s*:\s*([^;]+)\s*;/g)].map(m => [m[1], m[2].trim()]); // 不按行锚定:一行可挤多个声明(§11:477 行正是 4 连写)
+  const lightPairs = pairs(lightBody), darkPairs = pairs(darkBody);
+  const lightVars = new Set(lightPairs.map(x => x[0])), darkVars = new Set(darkPairs.map(x => x[0]));
+  const unflipped = [...lightVars].filter(v => !darkVars.has(v));
+  const chainBad = darkPairs
+    .filter(([n, v]) => { const r = v.match(/^var\(\s*(--[\w-]+)\s*\)$/); return r && !darkVars.has(r[1]) && lightVars.has(r[1]); })
+    .map(([n, v]) => n + " → " + v + "（目标既未被 §11c 翻转、又被亮色钉值压住）");
+  if (!lightVars.size || !darkVars.size) {
+    bad = 1;
+    console.log("FAIL：§11/§11c 变量块解析为空（亮 " + lightVars.size + " / 暗 " + darkVars.size + "），选择器结构变了，守卫已失效，请修正解析");
+  } else if (unflipped.length || chainBad.length) {
+    bad = 1;
+    if (unflipped.length) console.log("FAIL：§11 亮色钉值未在 §11c 暗色翻转（暗色下仍为亮色值）：" + unflipped.join("、"));
+    if (chainBad.length) console.log("FAIL：§11c 引用链断裂：\n  " + chainBad.join("\n  "));
+  } else {
+    console.log("PASS：评论区变量暗色翻转完整（§11 亮色钉值 " + lightVars.size + " 个全部被 §11c 覆盖；§11c " + darkVars.size + " 个声明中 var 引用目标均落在翻转集或官方继承集）");
+  }
+}
 if (!files.length) {
   console.log("SKIP：本地没有页面快照（逆向资料/ 不入库），前两道防线只能在有快照的机器上跑；第三道已在上方执行");
   process.exit(0);
